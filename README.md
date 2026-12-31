@@ -72,7 +72,7 @@ Run automated tests in a second terminal:
 - Developer's Pop!_OS environment: Python 3.14.4 and Tesseract 5.5.0; dependencies installed.
 - Five original evaluator tests passed locally before later changes.
 - A synthetic PNG OCR smoke test read supplier, invoice number, invoice date and total, but did not extract subtotal, tax or line items. The app flagged the missing information and required manual review.
-- GitHub Actions ran 11 automated tests on Ubuntu 26.04 / Python 3.12.16 successfully. This CI result does not replace a fresh local run or manual document verification.
+- GitHub Actions ran 12 automated tests on Ubuntu / Python 3.12.16 successfully after a SQLite test-isolation fix. The run reported one non-blocking Starlette/httpx deprecation warning. This CI result does not replace a fresh local run or manual document verification.
 - No real-world accuracy percentage, false-safe rate, load-test result or security certification is claimed.
 
 See the detailed [verification log](docs/verification-log.md) for observed results and pending checks. The [demo run sheet](docs/demo-run-sheet.md) describes a 3–5 minute recording.
