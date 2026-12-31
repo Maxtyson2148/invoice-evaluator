@@ -40,3 +40,29 @@ def test_upload_rejects_unsupported_extension():
         files={"file": ("bad.exe", b"not an invoice", "application/octet-stream")},
     )
     assert response.status_code == 400
+
+
+def test_repeat_upload_is_flagged_as_possible_duplicate(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluator, "DB_PATH", tmp_path / "duplicate-test.sqlite")
+    payload = b"""{
+      "vendor": "Duplicate Test Vendor",
+      "invoice_number": "DUP-2026-001",
+      "invoice_date": "2026-12-31",
+      "line_items": [{"description":"Paper","quantity":"1","unit_price":"10","amount":"10"}],
+      "subtotal": "10",
+      "tax": "0",
+      "total": "10"
+    }"""
+    client = TestClient(app)
+    first = client.post(
+        "/evaluate",
+        files={"file": ("first.json", payload, "application/json")},
+    )
+    second = client.post(
+        "/evaluate",
+        files={"file": ("second.json", payload, "application/json")},
+    )
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert any(issue["code"] == "POSSIBLE_DUPLICATE"
+               for issue in second.json()["evaluation"]["issues"])
