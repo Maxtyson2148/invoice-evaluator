@@ -75,7 +75,7 @@ Run automated tests in a second terminal:
 - GitHub Actions ran 12 automated tests on Ubuntu / Python 3.12.16 successfully after a SQLite test-isolation fix. The run reported one non-blocking Starlette/httpx deprecation warning. This CI result does not replace a fresh local run or manual document verification.
 - No real-world accuracy percentage, false-safe rate, load-test result or security certification is claimed.
 
-See the detailed [verification log](docs/verification-log.md) for observed results and pending checks. The [demo run sheet](docs/demo-run-sheet.md) describes a 3–5 minute recording.
+See the detailed [verification log](docs/verification-log.md) for observed results and pending checks. Five synthetic JSON cases are available in the [synthetic invoice test pack](docs/synthetic-invoice-test-pack.md); these test business-rule handling, not OCR accuracy. The [demo run sheet](docs/demo-run-sheet.md) describes a 3–5 minute recording.
 
 ## Known limits
 
