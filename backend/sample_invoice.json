@@ -1,0 +1,18 @@
+{
+  "vendor": "Northwind Supplies",
+  "invoice_number": "NW-1001",
+  "invoice_date": "2026-01-01",
+  "due_date": "2026-01-31",
+  "currency": "INR",
+  "line_items": [
+    {
+      "description": "Printer paper",
+      "quantity": "2",
+      "unit_price": "50",
+      "amount": "100"
+    }
+  ],
+  "subtotal": "100",
+  "tax": "18",
+  "total": "118"
+}
