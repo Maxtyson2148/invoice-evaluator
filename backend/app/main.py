@@ -23,7 +23,7 @@ def home():
 async def evaluate_upload(file: UploadFile = File(...)):
     try:
         invoice = extract_invoice(file.filename or "invoice", await file.read())
-        return {"invoice": invoice.model_dump(mode="json"), "evaluation": evaluate(invoice)}
+        return {"invoice": invoice.model_dump(mode="json"), "evaluation": evaluate(invoice), "extraction_note": "PDF/image OCR runs locally. Field mapping is conservative and incomplete; verify every field against the original. Line items are not yet extracted and require manual review."}
     except NotImplementedError as exc:
         raise HTTPException(status_code=501, detail=str(exc))
     except ValueError as exc:
