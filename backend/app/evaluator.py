@@ -10,7 +10,10 @@ def money(value):
     return Decimal(str(value)) if value is not None else None
 
 
-def evaluate(invoice: Invoice, db_path: Path = DB_PATH) -> dict:
+def evaluate(invoice: Invoice, db_path: Path | None = None) -> dict:
+    # Resolve at call time so tests and deployments can safely configure the DB path.
+    if db_path is None:
+        db_path = DB_PATH
     issues, checks = [], []
     required = {
         "vendor": invoice.vendor.strip(),
