@@ -1,0 +1,11 @@
+{
+  "vendor": "Harbour Office Supplies",
+  "invoice_number": "DEMO-MISSING-LINES-002",
+  "invoice_date": "2026-12-16",
+  "due_date": "",
+  "currency": "INR",
+  "line_items": [],
+  "subtotal": null,
+  "tax": null,
+  "total": "1180"
+}
