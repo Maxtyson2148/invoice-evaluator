@@ -1,0 +1,11 @@
+{
+  "vendor": "Civic Print Works",
+  "invoice_number": "DEMO-DUPLICATE-005",
+  "invoice_date": "2026-12-19",
+  "due_date": "2027-01-18",
+  "currency": "INR",
+  "line_items": [{"description": "Notice printing", "quantity": "5", "unit_price": "40", "amount": "200"}],
+  "subtotal": "200",
+  "tax": "36",
+  "total": "236"
+}
