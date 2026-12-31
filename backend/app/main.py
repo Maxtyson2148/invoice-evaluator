@@ -54,7 +54,16 @@ function render(data){
  const fields=el('div','fields');
  [['Supplier',inv.vendor],['Invoice number',inv.invoice_number],['Invoice date',inv.invoice_date],['Due date',inv.due_date],['Currency',inv.currency],['Subtotal',inv.subtotal],['Tax',inv.tax],['Total',inv.total]].forEach(x=>fields.append(field(x[0],x[1])));
  result.append(fields);
- const issues=el('div','section');issues.append(el('h2','','Items requiring attention'));
+ const lines=el('div','section');lines.append(el('h2','','3. Line items'));
+ if(Array.isArray(inv.line_items)&&inv.line_items.length){
+   const t=el('table'),hr=el('tr');['Description','Quantity','Unit price','Amount'].forEach(x=>hr.append(el('th','',x)));t.append(hr);
+   inv.line_items.forEach(item=>{const tr=el('tr');[item.description,item.quantity,item.unit_price,item.amount].forEach(x=>tr.append(el('td','',x===null||x===undefined||x===''?'Not extracted':String(x))));t.append(tr)});
+   lines.append(t);
+ }else{
+   lines.append(el('p','muted','No line items were extracted. Check every line in the source invoice manually.'));
+ }
+ result.append(lines);
+ const issues=el('div','section');issues.append(el('h2','','4. Items requiring attention'));
  if(ev.issues.length){ev.issues.forEach(i=>issues.append(el('div','issue '+i.severity,i.code+': '+i.message)))}else{issues.append(el('div','pass','No programmed validation issue found.'))}
  result.append(issues);
  const ext=data.extraction_report;
