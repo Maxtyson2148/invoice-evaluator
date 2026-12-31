@@ -1,0 +1,14 @@
+{
+  "vendor": "Harbour Office Supplies",
+  "invoice_number": "DEMO-CLEAN-001",
+  "invoice_date": "2026-12-15",
+  "due_date": "2027-01-14",
+  "currency": "INR",
+  "line_items": [
+    {"description": "Printer paper", "quantity": "2", "unit_price": "250", "amount": "500"},
+    {"description": "Toner cartridge", "quantity": "1", "unit_price": "1200", "amount": "1200"}
+  ],
+  "subtotal": "1700",
+  "tax": "306",
+  "total": "2006"
+}
