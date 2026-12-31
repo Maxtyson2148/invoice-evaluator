@@ -8,6 +8,8 @@ def test_home_page_has_clerk_review_interface():
     assert response.status_code == 200
     assert "Invoice Review Desk" in response.text
     assert "Extraction reliability" in response.text
+    assert "3. Line items" in response.text
+    assert "Final clerk checks" in response.text
 
 
 def test_json_upload_returns_separate_extraction_report(tmp_path, monkeypatch):
