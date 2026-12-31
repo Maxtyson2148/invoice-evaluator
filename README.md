@@ -1,97 +1,107 @@
-# Invoice Review Desk
+# The Invoice That Almost Got Paid: Invoice Review Desk
 
-A human-in-the-loop prototype for triaging supplier invoices before payment. It extracts a limited set of labelled fields, checks deterministic consistency rules, explains missing evidence and flags cases for a clerk. It never approves or pays an invoice.
+**Challenge prototype | Human-in-the-loop invoice triage**
 
-## Clerk workflow
+## The problem, in my words
 
-1. Upload a PDF, PNG, JPG or JSON demo file (maximum 10 MB).
-2. Review supplier, invoice number, date, subtotal, tax and total against the original document.
-3. Read the separate business-risk and extraction-reliability assessments.
-4. Resolve every issue and independently verify supplier identity, purchase order, goods receipt, tax, budget code and approved bank details.
-5. Record approval in the council's authorized finance process, not in this prototype.
+A council accounts team processes a large volume of supplier invoices. Retyping invoice details creates avoidable data-entry errors, and duplicate invoices can lead to duplicate payments. The tool should reduce manual transcription while making uncertainty visible, not replace the clerk's judgement.
 
-## What the prototype checks
+This prototype accepts a PDF, image or structured demo file, extracts a limited set of fields, runs explainable validation rules and shows what needs human review. It never approves or pays an invoice.
 
-- Required supplier, invoice number, invoice date and total.
-- Missing line items, subtotal and tax.
-- Line-item arithmetic where a source amount is supplied. It never silently invents a missing line amount.
-- Subtotal + tax against total when all values are available.
-- Repeated supplier + invoice number in a local SQLite history.
+## Questions I asked (and the answers), and questions I'd still ask
 
-The duplicate history is local to this prototype, not a council-wide payment ledger. It is not proof that two invoices are the same legal obligation.
+I asked the hiring team which finance system the council uses, what determines invoice approval and which invoice fields are mandatory, and requested a more detailed brief. No substantive council-specific answers were available in the challenge material at build time.
 
-## Extraction and risk labels
+The remaining questions and the temporary assumptions are documented separately in [Questions & Assumptions](docs/questions-and-assumptions.md).
 
-Business risk is based on deterministic invoice checks:
-- HIGH: a critical field is missing, arithmetic conflicts, a line amount is absent, or a possible duplicate is found.
-- MEDIUM: information needed for reconciliation is missing, such as line items, subtotal or tax.
-- LOW: no implemented rule triggered. This does not mean the invoice is genuine or payable.
+## Assumptions I made
 
-Extraction reliability is separate:
-- OCR-required fields not found, unreadable documents or very weak OCR scores are HIGH extraction risk.
-- Other OCR cases remain MEDIUM because the available OCR score is not calibrated as a probability and field-level verification is not implemented.
-- JSON parsing is marked NOT_ASSESSED because structured input is not verified against an original invoice.
+- The prototype is standalone and does not post to a finance system.
+- English-language PDFs and common raster scans are the initial OCR scope.
+- OCR extracts only clearly labelled header fields. It does not yet extract line-item tables or due dates reliably.
+- JSON upload is for deterministic demonstration and testing, not a substitute for source-document verification.
+- Missing or ambiguous data must be shown for review, never silently guessed.
+- Duplicate supplier + invoice number is a possible duplicate warning, not an automatic rejection.
+- Low business risk means only that no implemented rule triggered. It does not mean genuine, safe to pay or approved.
+- Extraction reliability and invoice business risk are different questions and are shown separately.
+- The clerk independently checks supplier identity, approved bank details, purchase order, goods receipt, tax, budget and delegated authority.
 
-The document OCR score is an engine output, not a confidence probability. Evidence lines show text matched by the parser; they do not prove the OCR reading is correct. Current OCR extracts labelled header values only. It does not extract line items or due dates.
+## What I built and how to run it
 
-## Run locally on Ubuntu / Pop!_OS
+**Stack:** Python, FastAPI, Pydantic, SQLite, Tesseract OCR, Pillow, pypdfium2 and a lightweight HTML/CSS/JavaScript interface.
+
+### Clerk workflow
+
+1. Upload a PDF, PNG, JPG, JPEG or JSON demo file (maximum 10 MB).
+2. Review supplier, invoice number, dates, currency, totals and line items.
+3. Compare every extracted value with the original document.
+4. Read the business-risk flags and separate extraction-reliability assessment.
+5. Resolve exceptions and complete the council's independent checks.
+6. Make any approval decision only in the authorized finance process.
+
+### Run locally on Ubuntu / Pop!_OS
 
     sudo apt update
     sudo apt install python3-venv python3-pip tesseract-ocr
-    cd backend
+    git clone https://github.com/Maxtyson2148/invoice-evaluator.git
+    cd invoice-evaluator/backend
     python3 -m venv .venv
     source .venv/bin/activate
     python -m pip install --upgrade pip
     python -m pip install -r requirements.txt
     uvicorn app.main:app --reload
 
-Open http://127.0.0.1:8000. Run tests from backend with pytest -v.
+Open http://127.0.0.1:8000.
 
-## Verification status
+Run automated tests in a second terminal:
 
-Previously observed on the developer's Pop!_OS machine:
-- Python dependencies installed successfully.
-- Tesseract 5.5.0 was installed.
-- Original evaluator tests: 5 passed.
-- A synthetic PNG OCR smoke test read vendor Northwind Supplies, invoice NW-OCR-001, date 2026-12-31 and total 118.00. It did not extract subtotal, tax or line items; the application returned MEDIUM business risk and required manual review.
+    cd invoice-evaluator/backend
+    source .venv/bin/activate
+    pytest -v
 
-After the latest code changes, run pytest -v again and repeat synthetic PNG and JSON uploads. The expanded tests have not yet been executed on the developer's machine. Do not report them as passing until the command output confirms it.
+### Design choices
 
-## Security and deployment limits
+- **Local OCR:** Tesseract processes document images locally instead of sending invoice content to a generative AI service.
+- **Conservative parsing:** Only labelled header lines are mapped. No guessed line items.
+- **Deterministic checks:** Required fields, line-item arithmetic, subtotal reconciliation, tax-plus-subtotal reconciliation and local duplicate history.
+- **Separate risk dimensions:** Business validation and OCR/extraction uncertainty are not collapsed into one misleading confidence number.
+- **Human-readable reasons:** The clerk sees the rule that triggered review and the source text line matched by OCR.
 
-This is a local demonstration, not a production council finance system:
-- No authentication, role-based access, multi-user controls, CSRF protection, audit trail, encryption/key management, retention/deletion workflow, malware scanning, or secure deployment configuration.
-- Upload checks include an allowlist, file-size limit, basic file signatures and document parsing checks. These do not make hostile files safe.
-- OCR is local; do not upload confidential invoices to a public demo or unapproved hosting.
-- SQLite duplicate tracking is local to this instance and is not shared across clerks or payment systems.
-- No purchase-order, goods-received-note, supplier-master, tax-registration, budget, bank-account or payment-system integration.
-- PDF and image processing libraries handle untrusted documents and need patching, resource limits and deployment isolation.
+## How I checked it works
+
+- Developer's Pop!_OS environment: Python 3.14.4 and Tesseract 5.5.0; dependencies installed.
+- Five original evaluator tests passed locally before later changes.
+- A synthetic PNG OCR smoke test read supplier, invoice number, invoice date and total, but did not extract subtotal, tax or line items. The app flagged the missing information and required manual review.
+- GitHub Actions ran 11 automated tests on Ubuntu 26.04 / Python 3.12.16 successfully. This CI result does not replace a fresh local run or manual document verification.
+- No real-world accuracy percentage, false-safe rate, load-test result or security certification is claimed.
+
+See the detailed [verification log](docs/verification-log.md) for observed results and pending checks. The [demo run sheet](docs/demo-run-sheet.md) describes a 3–5 minute recording.
+
+## Known limits
+
+- OCR is header-only and layout-sensitive. Line items and due dates are not extracted from PDFs/images.
+- OCR engine scores are not calibrated probabilities and do not prove that a field is correct.
+- No supplier-master, purchase-order, goods-received-note, tax, budget, bank-account or payment-system integration.
+- Duplicate history is local to one SQLite database and is not a shared council ledger.
+- No authentication, role-based access, multi-user controls, CSRF protection, formal audit trail, encryption/key management, retention/deletion workflow or malware scanning.
 - The local development server is not an internet-facing deployment.
+- File allowlists, signatures and size limits are only basic safeguards. They do not make untrusted PDFs or images safe.
 
-OWASP recommends allowlisted file types, content validation, size limits, access controls and layered scanning for upload workflows: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+OWASP recommends layered file-upload controls including extension allowlists, content validation, size limits, generated filenames, access control and malware scanning where available: [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). This prototype does not implement the full set.
 
-FastAPI documents automated endpoint testing with its TestClient: https://fastapi.tiangolo.com/tutorial/testing/
+## What I'd do next with more time
 
-## Human decisions required before real use
+1. Build a manually labelled benchmark of diverse clear, skewed, low-resolution and multi-page invoices.
+2. Add field-level extraction with bounding-box evidence and human correction.
+3. Extract line items and support locale-aware decimal and tax rules.
+4. Integrate supplier master, PO and goods receipt data from authoritative council systems.
+5. Add authentication, roles, audit trail, retention controls, malware scanning, sandboxed processing and security review.
+6. Measure field accuracy, exact-document accuracy, false-safe rate, review rate and performance under an agreed test plan.
 
-A council finance and security owner must approve:
-1. Applicable procurement, tax, budget and delegation rules.
-2. Supplier identity and approved bank details through trusted systems.
-3. Purchase-order and goods-receipt matching.
-4. Duplicate resolution, including credit notes and resubmissions.
-5. Access control, audit evidence, data residency, retention and incident response.
-6. Approved OCR processing environment and threat model.
-7. Representative benchmark invoices and acceptance thresholds.
+## How I used AI tools
 
-## Questions and assumptions
+ChatGPT assisted with planning, code scaffolding, test ideas, documentation and review of the challenge requirements. OCR is performed by Tesseract and validation rules are deterministic Python code. No generative AI model decides whether an invoice is genuine or whether payment should be made. I reviewed the generated changes and remain responsible for the submitted code.
 
-- Which finance system and supplier master are authoritative?
-- Which purchase-order and receipt rules apply?
-- Which currencies, tax rules, languages and invoice layouts must be supported?
-- What duplicate lookback and matching rules are required?
-- What are the council's data protection, residency, retention and audit obligations?
-- Who is authorized to approve, reject or escalate an invoice?
+## Demo: 3–5 minute screen recording
 
-## AI use
-
-ChatGPT assisted with planning, code scaffolding and documentation. Extraction is OCR plus conservative label matching; risk rules are deterministic. No generative AI determines payment eligibility. All results require human verification.
+**Recording not yet published.** Follow [the demo run sheet](docs/demo-run-sheet.md), record with synthetic documents only, and add the video link here before submission.
