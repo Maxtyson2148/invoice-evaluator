@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": "firebase-public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "invoice-review-api",
+          "region": "asia-south1"
+        }
+      }
+    ]
+  }
+}
