@@ -14,7 +14,7 @@ class Invoice(BaseModel):
     invoice_date: str = ""
     due_date: str = ""
     currency: str = "INR"
-    line_items: list[LineItem] = []
+    line_items: list[LineItem] = Field(default_factory=list)
     subtotal: Optional[Decimal] = None
     tax: Optional[Decimal] = None
     total: Optional[Decimal] = None
